@@ -1,0 +1,8 @@
+{
+  "uuid": "panel-pace@taoye",
+  "name": "PanelPace",
+  "description": "Live CPU, memory and network usage in the GNOME top bar. Click for history and display options.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.panel-pace",
+  "version": 2
+}

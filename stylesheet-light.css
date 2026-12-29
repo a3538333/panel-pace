@@ -1,0 +1,6 @@
+@import url("stylesheet.css");
+.pp-readout:insensitive { color: #202020; }
+.pp-down { color: #167952; }
+.pp-up { color: #a04900; }
+.pp-cpu-key { color: #00638c; }
+.pp-ram-key { color: #6740ac; }

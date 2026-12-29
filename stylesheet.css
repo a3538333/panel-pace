@@ -1,0 +1,43 @@
+.pp-strip { spacing: 7px; font-size: 0.94em; }
+.pp-pair { spacing: 5px; }
+.pp-dot { width: 6px; height: 6px; border-radius: 3px; }
+.pp-cpu { background-color: #45c6f5; }
+.pp-memory { background-color: #ad91ff; }
+.pp-detail { min-width: 459px; spacing: 12px; padding: 4px 0; }
+.pp-sub { font-size: 0.9em; font-weight: normal; }
+.pp-value { font-weight: bold; }
+.pp-down { color: #52e0b0; }
+.pp-up { color: #ffba70; }
+.pp-readout:insensitive { color: #f5f5f5; }
+.pp-metric { spacing: 4px; }
+.pp-rate { spacing: 2px; }
+.pp-rate .pp-down, .pp-rate .pp-up { padding-bottom: 2px; }
+.pp-divider { width: 1px; height: 0.95em; background-color: rgba(160,160,160,0.52); }
+.pp-cpu-key { color: #79d6ff; font-size: 0.9em; }
+.pp-ram-key { color: #c6afff; font-size: 0.9em; }
+.pp-percent { min-width: 2.1em; text-align: left; }
+.pp-speed { min-width: 4.45em; text-align: left; }
+.pp-body { spacing: 14px; padding: 2px 0; }
+.pp-tab, .pp-control { border-radius: 8px; padding: 7px 12px; font-weight: bold; }
+.pp-control { background-color: rgba(140,140,140,0.15); }
+.pp-tab:hover, .pp-control:hover, .pp-row:hover, .pp-col:hover { background-color: rgba(140,140,140,0.23); }
+.pp-active, .pp-selected { background-color: rgba(80,155,245,0.29); }
+.pp-chart { height: 92px; }
+.pp-process { spacing: 16px; font-size: 0.91em; }
+.pp-right { spacing: 4px; }
+.pp-search { padding: 7px 10px; border-radius: 9px; background-color: rgba(140,140,140,0.15); }
+.pp-columns { spacing: 6px; }
+.pp-col { padding: 6px 0; border-radius: 6px; font-weight: bold; }
+.pp-c0 { width: 224px; }
+.pp-c1 { width: 117px; text-align: right; }
+.pp-c2 { width: 90px; text-align: right; }
+.pp-row { padding: 4px 0; height: 28px; border-radius: 7px; }
+.pp-status { width: 259px; font-size: 0.94em; }
+.pp-stop { background-color: #bd3237; color: white; }
+.pp-stop:hover { background-color: #da3d42; }
+.pp-icon-slot { width: 1.2em; }
+.pp-view { height: 288px; width: 459px; }
+.pp-by-pid .pp-c0 { width: 167px; }
+.pp-by-pid .pp-c1 { width: 102px; }
+.pp-by-pid .pp-c2 { width: 84px; }
+.pp-c3 { width: 72px; text-align: right; }

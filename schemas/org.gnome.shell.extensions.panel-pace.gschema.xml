@@ -1,0 +1,11 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.panel-pace" path="/org/gnome/shell/extensions/panel-pace/">
+    <key name="cpu" type="b"><default>true</default></key>
+    <key name="memory" type="b"><default>true</default></key>
+    <key name="network" type="b"><default>true</default></key>
+    <key name="workspaces" type="b"><default>true</default></key>
+    <key name="interval" type="u"><range min="0" max="2"/><default>0</default></key>
+    <key name="sort" type="u"><range min="0" max="2"/><default>1</default></key>
+    <key name="mine" type="b"><default>false</default></key>
+  </schema>
+</schemalist>
