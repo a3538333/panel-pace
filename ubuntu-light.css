@@ -1,0 +1,5 @@
+/* Ubuntu's Yaru theme keeps the top bar dark above light menus. */
+@import url("stylesheet.css");
+.pp-readout:insensitive { color: #202020; }
+.pp-body .pp-down { color: #167952; }
+.pp-body .pp-up { color: #a04900; }

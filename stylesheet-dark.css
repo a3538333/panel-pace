@@ -1,0 +1,2 @@
+/* GNOME Shell only reloads variant-specific stylesheets on theme changes. */
+@import url("stylesheet.css");
