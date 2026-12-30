@@ -1,7 +1,6 @@
 // Prefer window ownership, then desktop IDs and unambiguous app scopes.
 // Never infer group membership for sending signals.
 export function groupApps(rows, owners, desktop, executables) {
-    const scopes = new Map();
     const byPid = new Map(rows.map(p => [p.pid, p]));
     const groups = new Map();
     for (const p of rows) {
@@ -12,15 +11,12 @@ export function groupApps(rows, owners, desktop, executables) {
         if (!info)
             continue;
         p.info = info;
-        if (p.scope) {
-            const prev = scopes.get(p.scope);
-            scopes.set(p.scope, prev === undefined || prev?.get_id() === info.get_id() ? info : null);
-        }
     }
     for (const p of rows) {
         if (!p.mine)
             continue;
-        let info = p.info ?? scopes.get(p.scope);
+        // Terminal scopes can contain multiple unrelated applications.
+        let info = p.info;
         let parent = byPid.get(p.parent);
         for (let i = 0; !info && parent?.mine && i < 16; i++) {
             if (parent.scope !== p.scope)
@@ -43,4 +39,28 @@ export function groupApps(rows, owners, desktop, executables) {
         group.members.push(p);
     }
     return [...groups.values()];
+}
+
+// Group membership is for display only. Only live, exclusive window owners
+// reported by Shell are eligible for an application-level force quit.
+export function windowTargets(group, running) {
+    if (!group)
+        return [];
+    const own = new Set();
+    const other = new Set();
+    for (const app of running) {
+        const set = app.get_id() === group.appId ? own : other;
+        for (const win of app.get_windows()) {
+            const pid = win.get_pid();
+            if (pid > 1)
+                set.add(pid);
+        }
+    }
+    return group.members.filter(p => p.allowed && own.has(p.pid) && !other.has(p.pid));
+}
+
+export function sameTargets(expected, actual) {
+    return expected.length > 0 && expected.length === actual.length &&
+        expected.every(p => actual.some(q =>
+            q.pid === p.pid && q.start === p.start && q.name === p.name));
 }

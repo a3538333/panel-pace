@@ -26,18 +26,19 @@
 .pp-process { spacing: 16px; font-size: 0.91em; }
 .pp-right { spacing: 4px; }
 .pp-search { padding: 7px 10px; border-radius: 9px; background-color: rgba(140,140,140,0.15); }
-.pp-columns { spacing: 6px; }
+.pp-columns { spacing: 6px; padding: 0 8px; }
 .pp-col { padding: 6px 0; border-radius: 6px; font-weight: bold; }
-.pp-c0 { width: 224px; }
+.pp-c0 { width: 208px; }
 .pp-c1 { width: 117px; text-align: right; }
 .pp-c2 { width: 90px; text-align: right; }
 .pp-row { padding: 4px 0; height: 28px; border-radius: 7px; }
-.pp-status { width: 259px; font-size: 0.94em; }
+.pp-status { width: 185px; font-size: 0.94em; }
 .pp-stop { background-color: #bd3237; color: white; }
 .pp-stop:hover { background-color: #da3d42; }
 .pp-icon-slot { width: 1.2em; }
 .pp-view { height: 288px; width: 459px; }
-.pp-by-pid .pp-c0 { width: 167px; }
-.pp-by-pid .pp-c1 { width: 102px; }
+.pp-by-pid .pp-c0 { width: 155px; }
+.pp-by-pid .pp-c1 { width: 98px; }
 .pp-by-pid .pp-c2 { width: 84px; }
 .pp-c3 { width: 72px; text-align: right; }
+.pp-warning { margin-bottom: 8px; padding: 7px 9px; border-radius: 7px; background-color: rgba(220,70,60,0.16); }

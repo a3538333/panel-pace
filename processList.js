@@ -1,4 +1,4 @@
-import {groupApps} from './groups.js';
+import {groupApps, windowTargets, sameTargets} from './groups.js';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -128,21 +128,24 @@ export class ProcessList {
         this.status = text('', 'pp-status');
         this.status.x_expand = true;
         foot.add_child(this.status);
-        this.stop = button(t('结束进程', 'End process'), () => {
-            if (this.apps && this.selected)
+        this.action = button('', () => {
+            if (!this.selected || this.busy || this.confirming)
+                return;
+            if (this.apps)
                 this.switchMode(false, this.selected);
-            else if (this.confirming)
-                this.end();
-            else if (this.selected?.allowed) {
-                this.confirming = true;
-                this.render();
-            }
-        }, 'pp-control pp-stop');
+            else
+                this.beginAction('terminate');
+        });
+        this.force = button(t('强制结束', 'Force quit'), () => this.beginAction('force'),
+            'pp-control pp-stop');
+        this.confirm = button('', () => this.end(), 'pp-control pp-stop');
         this.abort = button(t('取消', 'Cancel'), () => {
             this.confirming = false;
             this.render();
         });
-        for (const b of [this.abort, this.stop])
+        this.warning = text('', 'pp-warning');
+        right.add_child(this.warning);
+        for (const b of [this.action, this.force, this.confirm, this.abort])
             foot.add_child(b);
         right.add_child(foot);
     }
@@ -278,20 +281,54 @@ export class ProcessList {
         this.selected = data.find(p => this.matches(p)) ?? null;
         if (!this.selected)
             this.confirming = false;
-        this.paintRows();
         const p = this.selected;
-        this.stop.style_class = this.apps ? 'pp-control' : 'pp-control pp-stop';
-        this.abort.visible = this.confirming && !this.busy;
-        this.stop.label = this.apps ? t('查看进程', 'Show processes') : this.confirming ? t('确认结束', 'Confirm') : t('结束进程', 'End process');
-        this.stop.reactive = this.stop.can_focus = !!(this.apps ? p : p?.allowed) && !this.busy;
-        this.stop.opacity = this.stop.reactive ? 255 : 110;
-        if (this.apps)
-            this.status.text = this.message || (p ? p.members.length + t(' 个进程', ' processes')
+        const targets = this.targets();
+        if (this.confirming && !this.busy && !sameTargets(this.confirming.targets, targets)) {
+            this.confirming = false;
+            this.message = t('目标已变化，请重新选择', 'Target changed. Select again.');
+        }
+        this.paintRows();
+        this.action.label = this.apps ? t('查看进程', 'Processes') : t('结束进程', 'End process');
+        this.action.visible = this.force.visible = !this.confirming;
+        this.action.reactive = this.action.can_focus = !!(this.apps ? p : p?.allowed);
+        this.force.reactive = this.force.can_focus = targets.length > 0;
+        for (const b of [this.action, this.force])
+            b.opacity = b.reactive ? 255 : 110;
+        this.confirm.visible = this.abort.visible = this.warning.visible = !!this.confirming;
+        this.confirm.reactive = this.abort.reactive = !this.busy;
+        if (this.confirming) {
+            const force = this.confirming.action === 'force';
+            this.confirm.label = force ? t('确认强制结束', 'Force quit') : t('确认结束', 'End process');
+            this.warning.text = force ? t('强制结束会丢失尚未保存的更改。', 'Force quitting discards unsaved changes.')
+                : t('将向选中的进程发送结束请求。', 'Send a termination request to the selected process.');
+            this.status.text = this.apps ? p.display + ' · ' + targets.length + t(' 个窗口进程', ' window processes')
+                : p.name + ' · PID ' + p.pid;
+        } else if (this.apps) {
+            this.status.text = this.message || (p
+                ? targets.length ? p.members.length + t(' 个进程', ' processes') : t('无可操作窗口，请查看进程', 'No eligible window')
                 : data.length + t(' 个应用', ' apps'));
-        else
-            this.status.text = this.confirming ? t('结束 ', 'End ') + p.name + ' (' + p.pid + ')?'
-                : this.message || (p ? p.name + ' · PID ' + p.pid + (p.allowed ? '' : t(' · 只读', ' · protected'))
-                    : (this.group ? this.group.display + ' · ' : '') + data.length + t(' 个进程', ' processes'));
+        } else {
+            this.status.text = this.message || (p ? p.name + ' · PID ' + p.pid + (p.allowed ? '' : t(' · 只读', ' · protected'))
+                : (this.group ? this.group.display + ' · ' : '') + data.length + t(' 个进程', ' processes'));
+        }
+    }
+
+    targets() {
+        if (!this.selected)
+            return [];
+        if (this.apps)
+            return windowTargets(this.selected, Shell.AppSystem.get_default().get_running());
+        return this.selected.allowed ? [this.selected] : [];
+    }
+
+    beginAction(action) {
+        if (this.confirming || this.busy || (this.apps && action !== 'force'))
+            return;
+        const targets = this.targets();
+        if (!targets.length)
+            return;
+        this.confirming = {action, targets};
+        this.render();
     }
 
     matches(p) {
@@ -333,26 +370,30 @@ export class ProcessList {
     }
 
     async end() {
-        const p = this.selected;
-        if (!p?.allowed || !this.confirming || this.busy)
+        if (!this.confirming || this.busy)
             return;
+        const {action, targets} = this.confirming;
+        if (!sameTargets(targets, this.targets())) {
+            this.confirming = false;
+            this.message = this.t('目标已变化，请重新选择', 'Target changed. Select again.');
+            this.render();
+            return;
+        }
         const cancel = this.cancel;
         this.busy = true;
         this.render();
-        try {
-            await execute(this.path, ['terminate', String(p.pid), p.start, p.name], cancel);
-            if (!cancel.is_cancelled())
-                this.message = this.t('已发送结束请求', 'Termination requested');
-        } catch {
-            if (!cancel.is_cancelled())
-                this.message = this.t('进程已变化或无权限', 'Target changed or denied');
-        } finally {
-            if (!cancel.is_cancelled()) {
-                this.selected = null;
-                this.confirming = this.busy = false;
-                this.clearMessage = true;
-                this.render();
-            }
-        }
+        const results = await Promise.allSettled(targets.map(p =>
+            execute(this.path, [action, String(p.pid), p.start, p.name], cancel)));
+        if (cancel.is_cancelled())
+            return;
+        const sent = results.filter(r => r.status === 'fulfilled').length;
+        this.message = sent === targets.length
+            ? action === 'force' ? this.t('已发送强制结束信号', 'Force quit sent')
+                : this.t('已发送结束请求', 'Termination requested')
+            : this.t('已发送信号 ', 'Signals sent ') + sent + '/' + targets.length;
+        this.selected = null;
+        this.confirming = this.busy = false;
+        this.clearMessage = true;
+        this.render();
     }
 }

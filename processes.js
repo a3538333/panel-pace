@@ -67,12 +67,12 @@ if (!ARGV.length) {
     print(JSON.stringify(snapshot()));
 } else {
     const [action, target, start, name] = ARGV;
-    if (action !== 'terminate' || !/^[1-9]\d*$/.test(target))
+    if (!['terminate', 'force'].includes(action) || !/^[1-9]\d*$/.test(target))
         throw Error('Invalid target');
     const p = processInfo(Number(target));
     if (!p.allowed || p.start !== start || p.name !== name)
         throw Error('Target changed or protected');
-    const [, , , status] = GLib.spawn_sync(null, ['/usr/bin/kill', '-TERM', target],
+    const [, , , status] = GLib.spawn_sync(null, ['/usr/bin/kill', action === 'force' ? '-KILL' : '-TERM', target],
         null, GLib.SpawnFlags.DEFAULT, null);
     GLib.spawn_check_wait_status(status);
 }
